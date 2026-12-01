@@ -20,3 +20,10 @@ deviations:
     - "src/judo_stdin.c"
     - "examples/parser.c"
     - "examples/scanner.c"
+- rule-id: RULE-21-8
+  query-id: "c/misra/termination-functions-of-stdlibh-used"
+  justification: >-
+    The query reports calls to exit; src/judo_main.c is outside the project's
+    MISRA C compliance scope, as documented in .github/copilot-instructions.md.
+  paths:
+    - "src/judo_main.c"
