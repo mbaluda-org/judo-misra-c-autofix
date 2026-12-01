@@ -58,6 +58,20 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
+    # CLI 2.23.9 (supported by Coding Standards 2.63.0) cannot fetch the pack
+    # from the registry, so use the release's self-contained pack bundle.
+    - name: Download MISRA C query pack
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release download v2.63.0 -R github/codeql-coding-standards \
+          -p coding-standards-codeql-packs.zip -D "$RUNNER_TEMP"
+        unzip -q "$RUNNER_TEMP/coding-standards-codeql-packs.zip" \
+          misra-c-coding-standards.tgz -d "$RUNNER_TEMP"
+        mkdir -p .codeql-packs/misra-c-coding-standards
+        tar xzf "$RUNNER_TEMP/misra-c-coding-standards.tgz" \
+          -C .codeql-packs/misra-c-coding-standards
+
     # Add any setup steps before running the `github/codeql-action/init` action.
     # This includes steps like installing compilers or runtimes (`actions/setup-node`
     # or others). This is typically only required for manual builds.
@@ -77,9 +91,9 @@ jobs:
 
         # For more details on CodeQL's query packs, refer to: https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
         # queries: security-extended,security-and-quality
-        packs: codeql/misra-c-coding-standards@2.63.0
-        # Supported CLI for this pack; newer bundles lack the XML extractor
-        # used to index deviations.
+        queries: ./.codeql-packs/misra-c-coding-standards
+        # Supported CLI for Coding Standards 2.63.0; newer bundles lack the
+        # XML extractor used to index deviations.
         tools: https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.23.9/codeql-bundle-linux64.tar.gz
 
     # Must run after init: it indexes coding-standards.yml into the database.
